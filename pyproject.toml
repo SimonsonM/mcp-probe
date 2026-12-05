@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-probe"
+version = "0.1.0"
+description = "Check MCP tool schemas and optional sample calls."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "SimonsonM"}]
+dependencies = ["mcp>=1,<2"]
+
+[project.scripts]
+mcp-probe = "mcp_probe.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["mcp_probe*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
