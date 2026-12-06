@@ -56,34 +56,25 @@ The repository CI runs Ruff and pytest on Python 3.11, 3.12, and 3.13.
 
 ## Example: a real server
 
-Linting [Synapse](https://github.com/SimonsonM/synapse), a GraphRAG MCP server:
+The first run against [Synapse](https://github.com/SimonsonM/synapse), a GraphRAG MCP server, flagged every tool for missing annotations:
 
 ```text
 $ mcp-probe lint -- synapse serve
 
 search_vault
   info: no-annotations — Mark whether this tool reads or writes data.
-
-get_note
-  info: no-annotations — Mark whether this tool reads or writes data.
-
-get_neighbors
-  info: no-annotations — Mark whether this tool reads or writes data.
-
-find_path
-  info: no-annotations — Mark whether this tool reads or writes data.
-
-recent_activity
-  info: no-annotations — Mark whether this tool reads or writes data.
-  warning: no-required-list — Add a required list, even if it is empty.
-
+...
 cluster_summary
   info: no-annotations — Mark whether this tool reads or writes data.
 
-Summary: 6 tools, 7 findings, 0 failures, ~1301 tool-list tokens
+Summary: 6 tools, 6 findings, 0 failures, ~1301 tool-list tokens
 ```
 
-Nothing broken, but none of the tools say they're read-only, so `call` mode skips all of them unless you pass `--allow-unannotated`. That's the safe default doing its job.
+All six tools only read data, but nothing said so, so `call` mode (and any careful client) would skip them. After adding `readOnlyHint` to each tool:
+
+```text
+Summary: 6 tools, 0 findings, 0 failures, ~1461 tool-list tokens
+```
 
 The test fixture in `tests/fixture_server.py` has deliberately broken tools if you want to see every check fire. Calling it shows the crash handling:
 

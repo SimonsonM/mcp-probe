@@ -41,8 +41,13 @@ def lint_tools(tools):
             issues.append(finding("no-annotations", "info", "Mark whether this tool reads or writes data."))
         schema = tool.inputSchema or {}
         properties = schema.get("properties", {})
-        if properties and "required" not in schema:
-            issues.append(finding("no-required-list", "warning", "Add a required list, even if it is empty."))
+        # No "required" list is fine when every parameter has a default. It's
+        # ambiguous when some don't: the client can't tell what it must send.
+        if "required" not in schema and any(
+            isinstance(p, dict) and "default" not in p for p in properties.values()
+        ):
+            issues.append(finding("no-required-list", "warning",
+                                  "List required parameters, or give the optional ones defaults."))
         for name in schema.get("required", []):
             if name not in properties:
                 issues.append(finding("required-param-not-in-properties", "error", f"Add {name} to properties or remove it from required."))

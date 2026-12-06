@@ -30,3 +30,14 @@ def test_tool_list_size():
     issues, size = lint_tools([huge])
     assert size > 8000
     assert issues["__all__"][0]["id"] == "tool-list-size"
+
+
+def test_optional_params_with_defaults_need_no_required_list():
+    tool = Tool(
+        name="recent", description="List recently changed notes in the vault.",
+        annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False),
+        inputSchema={"type": "object", "properties": {
+            "days": {"type": "integer", "default": 7, "description": "Days back."}}},
+    )
+    issues, _ = lint_tools([tool])
+    assert not any(i["id"] == "no-required-list" for i in issues.get("recent", []))
